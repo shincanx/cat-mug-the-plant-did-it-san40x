@@ -96,18 +96,18 @@ def load_artwork() -> bytes:
 
 def deliver(data: bytes) -> Path:
     """Write the artwork bytes to entry.png in the grader output dir."""
-    output_dir = Path(os.environ["MAKEFUN_OUTPUT_DIR"])
-    output_dir.mkdir(parents=True, exist_ok=True)
-    destination = output_dir / ENTRY_NAME
-    destination.write_bytes(data)
+    os.makedirs(os.environ["MAKEFUN_OUTPUT_DIR"], exist_ok=True)
+    with open(os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.png"), "wb") as handle:
+        handle.write(data)
     # Verify the write landed whole; a short write must not pass.
-    written = destination.read_bytes()
+    with open(os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.png"), "rb") as handle:
+        written = handle.read()
     if written != data:
         raise IOError(
             f"entry.png verify failed: wrote {len(data)} bytes, "
             f"read back {len(written)}"
         )
-    return destination
+    return Path(os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.png"))
 
 
 def main() -> int:
